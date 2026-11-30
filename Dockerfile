@@ -1,4 +1,4 @@
-FROM debian:bookworm-slim
+FROM alpine
 
 # Configuration Env Variables with defaults
 ENV DATA_DIR="/opt/openldap/bootstrap/data"
@@ -13,29 +13,32 @@ ENV LDAP_SSL_CERT="/etc/ldap/ssl/ldap.crt"
 ENV LDAP_FORCE_STARTTLS="false"
 
 # Install slapd and requirements
-RUN apt-get update \
-	&& apt-get dist-upgrade -y \
-	&& apt-get update \
-	&& apt-get upgrade \
-    && DEBIAN_FRONTEND=noninteractive apt-get \
-        install -y --no-install-recommends \
-            slapd \
-            ldap-utils \
-            openssl \
-            ca-certificates \
-    && rm -rf /var/lib/apt/lists/* \
-    && mkdir /etc/ldap/ssl /bootstrap
+RUN apk --no-cache upgrade \
+    && apk --no-cache add \
+        openldap \
+        openldap-back-mdb \
+        openldap-clients \
+        openldap-overlay-memberof \
+        openldap-overlay-refint \
+        openssl \
+        ca-certificates \
+        bash \
+    && mkdir -p /etc/ldap/ssl /etc/ldap/slapd.d /var/lib/ldap /bootstrap
 
-# Run slapd as the non-root user slapd (Debian's openldap account is renamed)
-RUN groupmod -n slapd openldap \
-    && usermod -l slapd openldap \
-    && mkdir -p /run/slapd \
-    && chown -R slapd:slapd /etc/ldap/slapd.d /etc/ldap/ssl /var/lib/ldap /run/slapd
+RUN deluser ldap
+# RUN delgroup ldap
+
+# Run slapd as the non-root user slapd (the openldap package's ldap account is left unused).
+# The ldapi socket defaults to /var/lib/openldap/run/ldapi, so slapd needs that directory.
+RUN addgroup -S slapd -g 101 \
+    && adduser -S -D -H -G slapd -u 100 -s /sbin/nologin slapd \
+    && mkdir -p /run/slapd /var/lib/openldap/run \
+    && chown -R slapd:slapd /etc/ldap/slapd.d /etc/ldap/ssl /var/lib/ldap /run/slapd /var/lib/openldap
 
 # ADD rootfs files
 ADD ./rootfs /
 
-VOLUME ["/etc/ldap/slapd.d", "/etc/ldap/ssl", "/var/lib/ldap", "/run/slapd"]
+# VOLUME ["/etc/ldap/slapd.d", "/etc/ldap/ssl", "/var/lib/ldap", "/run/slapd"]
 
 EXPOSE 10389 10636
 
