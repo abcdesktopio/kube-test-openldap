@@ -56,7 +56,7 @@ init_config() {
     admin_hash="$(slappasswd -h '{SSHA}' -s "${LDAP_SECRET}")"
 
     sed -e "s|@SUFFIX@|${suffix}|g" -e "s|@PASSWORD@|${admin_hash}|g" \
-        /usr/share/slapd/slapd.init.ldif > "${WORK_DIR}/slapd.init.ldif"
+        "${CONFIG_DIR}/slapd.init.ldif" > "${WORK_DIR}/slapd.init.ldif"
     slapadd -F /etc/ldap/slapd.d -b cn=config -l "${WORK_DIR}/slapd.init.ldif"
 
     create_base_entry "${suffix}"
@@ -72,7 +72,7 @@ ldapi_ready() {
 
 start_config_slapd() {
     echo "Start slapd for configuration..."
-    slapd -h "ldapi:///"
+    slapd -F /etc/ldap/slapd.d -h "ldapi:///"
     local i
     for i in $(seq 30); do
         if ldapi_ready; then
@@ -175,4 +175,4 @@ stop_config_slapd
 rm -rf "${WORK_DIR}"
 
 echo "starting slapd"
-exec /usr/sbin/slapd -h "ldapi:/// ldap://0.0.0.0:10389 ldaps://0.0.0.0:10636" -d 256
+exec /usr/sbin/slapd -F /etc/ldap/slapd.d -h "ldapi:/// ldap://0.0.0.0:10389 ldaps://0.0.0.0:10636" -d 256
