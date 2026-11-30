@@ -15,6 +15,8 @@ ENV LDAP_FORCE_STARTTLS="false"
 # Install slapd and requirements
 RUN apt-get update \
 	&& apt-get dist-upgrade -y \
+	&& apt-get update \
+	&& apt-get upgrade \
     && DEBIAN_FRONTEND=noninteractive apt-get \
         install -y --no-install-recommends \
             slapd \
