@@ -12,6 +12,11 @@ ENV LDAP_SSL_KEY="/etc/ldap/ssl/ldap.key"
 ENV LDAP_SSL_CERT="/etc/ldap/ssl/ldap.crt"
 ENV LDAP_FORCE_STARTTLS="false"
 
+# create slapd user 
+RUN addgroup -S slapd -g 101 \
+    && adduser -S -D -H -G slapd -u 100 -s /sbin/nologin slapd 
+
+
 # Install slapd and requirements
 RUN apk --no-cache upgrade \
     && apk --no-cache add \
@@ -26,13 +31,10 @@ RUN apk --no-cache upgrade \
     && mkdir -p /etc/ldap/ssl /etc/ldap/slapd.d /var/lib/ldap /bootstrap
 
 RUN deluser ldap
-# RUN delgroup ldap
 
 # Run slapd as the non-root user slapd (the openldap package's ldap account is left unused).
 # The ldapi socket defaults to /var/lib/openldap/run/ldapi, so slapd needs that directory.
-RUN addgroup -S slapd -g 101 \
-    && adduser -S -D -H -G slapd -u 100 -s /sbin/nologin slapd \
-    && mkdir -p /run/slapd /var/lib/openldap/run \
+RUN mkdir -p /run/slapd /var/lib/openldap/run \
     && chown -R slapd:slapd /etc/ldap/slapd.d /etc/ldap/ssl /var/lib/ldap /run/slapd /var/lib/openldap
 
 # ADD rootfs files
