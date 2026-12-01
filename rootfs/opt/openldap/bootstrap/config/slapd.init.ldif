@@ -41,7 +41,7 @@ dn: olcDatabase=mdb,cn=config
 objectClass: olcDatabaseConfig
 objectClass: olcMdbConfig
 olcDatabase: mdb
-olcDbMaxSize: 1073741824
+olcDbMaxSize: 134217728
 olcDbCheckpoint: 512 30
 olcLastMod: TRUE
 olcSuffix: @SUFFIX@
