@@ -11,6 +11,7 @@ ENV LDAP_CA_CERT="/etc/ldap/ssl/fullchain.crt"
 ENV LDAP_SSL_KEY="/etc/ldap/ssl/ldap.key"
 ENV LDAP_SSL_CERT="/etc/ldap/ssl/ldap.crt"
 ENV LDAP_FORCE_STARTTLS="false"
+ENV LDAP_NOFILE=1024
 
 # create slapd user 
 RUN addgroup -S slapd -g 101 \
