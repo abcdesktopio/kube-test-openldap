@@ -1,6 +1,10 @@
 #!/bin/bash
 set -eu
 
+# slapd allocates per-descriptor tables sized by the open files limit. A very high
+# limit inherited from the container runtime makes startup allocate gigabytes.
+ulimit -Sn 1024
+
 CONFIG_ADMIN_DN="cn=admin,cn=config"
 WORK_DIR="$(mktemp -d)"
 
