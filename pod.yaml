@@ -1,0 +1,41 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: openldap-od
+  labels:
+    abcdesktop/role: openldap
+spec:
+  selector:
+    matchLabels:
+      run: openldap-od
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        run: openldap-od 
+        netpol/dns: 'true'
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        fsGroup: 101
+      containers:
+      - name: openldap
+        image: ghcr.io/abcdesktopio/kube-test-openldap:master
+        imagePullPolicy: Always
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 100
+          runAsGroup: 101
+          allowPrivilegeEscalation: false
+        resources:
+          limits:
+            cpu: 0.5
+            memory: 2048Mi
+          requests:
+            cpu: 0.1
+            memory: 128Mi
+        ports:
+          - containerPort: 10389
+          - containerPort: 10636
+
