@@ -1,9 +1,14 @@
 #!/bin/bash
 set -eu
 
-# slapd allocates per-descriptor tables sized by the open files limit. A very high
-# limit inherited from the container runtime makes startup allocate gigabytes.
-ulimit -Sn 1024
+#
+# Limit open file descriptors (nofile) to prevent slapd from pre-allocating excessive memory.
+# By default, containers often inherit a very high host limit (e.g., 1048576), causing slapd
+# to consume ~700-800 MB of RAM at startup even when idle. Setting this to 1024 keeps
+# memory usage minimal (< 50 MB) while handling standard workloads.
+echo "Limit open file descriptors (nofile) to prevent slapd from pre-allocating excessive memory."
+echo "set ulimit using LDAP_NOFILE=$LDAP_NOFILE"
+ulimit -Sn "${LDAP_NOFILE}"
 
 CONFIG_ADMIN_DN="cn=admin,cn=config"
 WORK_DIR="$(mktemp -d)"
